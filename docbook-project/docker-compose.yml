@@ -1,0 +1,52 @@
+# Local stack: mongo + api + nginx (serves the React build, proxies /api).
+x-hardening: &hardening
+  init: true                       # proper PID 1: forwards signals, reaps zombies
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  read_only: true
+  tmpfs: ["/tmp"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  backend:
+    <<: *hardening
+    build: ./backend
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/docbook
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (copy .env.example)}
+      CORS_ORIGIN: http://localhost:${WEB_PORT:-8080}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    <<: *hardening
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mongo_data:

@@ -1,0 +1,16 @@
+# Render Blueprint: New + > Blueprint, point at this repo.
+services:
+  - type: web
+    name: docbook
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI        # MongoDB Atlas connection string, set in the Render dashboard
+        sync: false
+      - key: JWT_SECRET       # auto-generated on first deploy
+        generateValue: true
+      - key: NODE_ENV
+        value: production

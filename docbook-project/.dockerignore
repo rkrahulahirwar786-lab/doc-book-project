@@ -1,0 +1,9 @@
+**/node_modules
+**/build
+**/.env
+**/.env.*
+**/npm-debug.log
+.git
+.github
+docker-compose.yml
+*.md
