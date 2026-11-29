@@ -1,0 +1,16 @@
+{
+  "name": "docbook_final",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "concurrently -n BACKEND,FRONTEND -c blue,green \"npm start --prefix docbook-project/backend\" \"npm start --prefix docbook-project/frontend\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
